@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاكي اختبار الجهاز المركزي - المحور التربوي</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#1c2333; --muted:#5b6478;
+  --primary:#2f6fed; --primary-dark:#1f4fc4; --accent:#00b894;
+  --danger:#e74c3c; --border:#e3e7f0; --shadow:0 10px 30px rgba(30,40,80,.08);
+  --radius:18px;
+}
+[data-theme="dark"]{
+  --bg:#0f1420; --card:#161d2e; --text:#eef1f8; --muted:#9aa4bd;
+  --primary:#5b8cff; --primary-dark:#3f6ae0; --accent:#2ecc9b;
+  --danger:#ff6b6b; --border:#26304a; --shadow:0 10px 30px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; font-family:"Tahoma","Segoe UI",Arial,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh;
+  transition:background .3s,color .3s;
+}
+.app{max-width:760px; margin:0 auto; padding:16px 14px 90px;}
+header.top{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 4px;
+}
+.brand{display:flex; flex-direction:column;}
+.brand b{font-size:17px;}
+.brand span{font-size:12px; color:var(--muted);}
+.icon-btn{
+  background:var(--card); border:1px solid var(--border); color:var(--text);
+  border-radius:12px; width:42px; height:42px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; box-shadow:var(--shadow); font-size:18px;
+}
+.card{
+  background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+  padding:22px 20px; border:1px solid var(--border);
+}
+/* شاشة البداية */
+.start-screen h1{font-size:22px; margin:6px 0 4px;}
+.start-screen p{color:var(--muted); line-height:1.9; font-size:14.5px;}
+.pill{
+  display:inline-block; background:rgba(47,111,237,.1); color:var(--primary);
+  padding:4px 12px; border-radius:20px; font-size:12.5px; margin:4px 6px 4px 0; font-weight:bold;
+}
+.big-btn{
+  width:100%; padding:15px; border:none; border-radius:14px; font-size:16.5px; font-weight:bold;
+  cursor:pointer; margin-top:18px; background:linear-gradient(90deg,var(--primary),var(--primary-dark));
+  color:#fff; box-shadow:0 8px 20px rgba(47,111,237,.35);
+}
+.big-btn:active{transform:scale(.98);}
+.secondary-row{display:flex; gap:10px; margin-top:12px;}
+.secondary-row a, .secondary-row button{
+  flex:1; padding:12px; border-radius:12px; border:1px solid var(--border);
+  background:transparent; color:var(--text); text-decoration:none; text-align:center;
+  font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.whatsapp{border-color:#25D366 !important; color:#25D366 !important; font-weight:bold;}
+
+/* شاشة الاختبار */
+.progress-wrap{margin-bottom:14px;}
+.progress-bar{height:8px; background:var(--border); border-radius:20px; overflow:hidden;}
+.progress-fill{height:100%; background:linear-gradient(90deg,var(--primary),var(--accent)); transition:width .3s;}
+.meta-row{display:flex; justify-content:space-between; align-items:center; margin:8px 0 16px; font-size:13px; color:var(--muted);}
+.timer{
+  font-weight:bold; font-size:15px; color:var(--primary); display:flex; align-items:center; gap:5px;
+  background:rgba(47,111,237,.1); padding:4px 12px; border-radius:20px;
+}
+.timer.warn{color:var(--danger); background:rgba(231,76,60,.12);}
+.q-text{font-size:16.5px; font-weight:bold; line-height:1.9; margin-bottom:18px;}
+.options{display:flex; flex-direction:column; gap:10px;}
+.opt{
+  display:flex; align-items:center; gap:10px; padding:13px 14px; border-radius:13px;
+  border:1.6px solid var(--border); cursor:pointer; font-size:14.5px; line-height:1.7;
+  background:var(--card); transition:.15s;
+}
+.opt:hover{border-color:var(--primary);}
+.opt .letter{
+  width:26px; height:26px; min-width:26px; border-radius:50%; background:var(--bg);
+  display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:bold; color:var(--muted);
+  border:1px solid var(--border);
+}
+.opt.correct{border-color:var(--accent); background:rgba(0,184,148,.12);}
+.opt.correct .letter{background:var(--accent); color:#fff; border-color:var(--accent);}
+.opt.wrong{border-color:var(--danger); background:rgba(231,76,60,.12);}
+.opt.wrong .letter{background:var(--danger); color:#fff; border-color:var(--danger);}
+.opt.disabled{pointer-events:none; opacity:.85;}
+.feedback{
+  margin-top:14px; padding:12px 14px; border-radius:12px; font-size:13.8px; line-height:1.9; display:none;
+}
+.feedback.show{display:block;}
+.feedback.ok{background:rgba(0,184,148,.1); color:var(--accent); border:1px solid rgba(0,184,148,.3);}
+.feedback.bad{background:rgba(231,76,60,.1); color:var(--danger); border:1px solid rgba(231,76,60,.3);}
+.explain-box{
+  margin-top:10px; background:rgba(47,111,237,.08); border:1px dashed var(--primary);
+  border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.9; display:none;
+}
+.explain-box.show{display:block;}
+.actions-row{display:flex; gap:10px; margin-top:16px;}
+.btn{
+  flex:1; padding:12px; border-radius:12px; border:none; cursor:pointer; font-weight:bold; font-size:14.5px;
+}
+.btn.ghost{background:transparent; border:1.4px solid var(--border); color:var(--text);}
+.btn.next{background:linear-gradient(90deg,var(--primary),var(--primary-dark)); color:#fff;}
+.btn:disabled{opacity:.5; cursor:not-allowed;}
+
+/* شاشة النتيجة */
+.result-score{
+  text-align:center; font-size:46px; font-weight:900; color:var(--primary); margin:10px 0 2px;
+}
+.result-sub{text-align:center; color:var(--muted); margin-bottom:18px;}
+.stat-row{display:flex; gap:10px; margin:16px 0;}
+.stat{
+  flex:1; background:var(--bg); border-radius:14px; padding:14px; text-align:center; border:1px solid var(--border);
+}
+.stat b{display:block; font-size:20px;}
+.stat.good b{color:var(--accent);}
+.stat.bad b{color:var(--danger);}
+
+footer.foot{
+  text-align:center; color:var(--muted); font-size:12px; margin-top:26px; line-height:1.8;
+}
+.hidden{display:none !important;}
+@media(max-width:420px){
+  .card{padding:18px 14px;}
+  .result-score{font-size:38px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <b>محاكي اختبار الجهاز المركزي</b>
+      <span>تخصص معلم مساعد - المحور التربوي</span>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="الوضع الليلي/النهاري">🌙</button>
+  </header>
+
+  <!-- شاشة البداية -->
+  <div class="card start-screen" id="startScreen">
+    <span class="pill">50 سؤال</span>
+    <span class="pill">30 ثانية لكل سؤال</span>
+    <span class="pill">تصحيح فوري</span>
+    <h1>اختبر نفسك قبل اختبار الجهاز المركزي 📘</h1>
+    <p>
+      اختبار تفاعلي يحاكي أسئلة المحور التربوي (المواقف الصفية والتعامل مع الطلاب) في اختبار الجهاز المركزي للتنظيم والإدارة - وظيفة معلم مساعد لجميع التخصصات.
+      كل سؤال له 30 ثانية، ويتم تصحيح إجابتك فور الاختيار، مع إمكانية عرض شرح الإجابة الصحيحة.
+    </p>
+    <button class="big-btn" id="startBtn">ابدأ الاختبار الآن 🚀</button>
+    <div class="secondary-row">
+      <a class="whatsapp" href="https://wa.me/201505191893" target="_blank" rel="noopener">📱 تواصل واتساب</a>
+    </div>
+  </div>
+
+  <!-- شاشة الاختبار -->
+  <div class="card hidden" id="quizScreen">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="meta-row">
+      <span id="qCounter">السؤال 1 من 50</span>
+      <span class="timer" id="timerBox">⏱ <span id="timerVal">30</span> ثانية</span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsBox"></div>
+    <div class="feedback" id="feedbackBox"></div>
+    <div class="explain-box" id="explainBox"></div>
+    <div class="actions-row">
+      <button class="btn ghost" id="explainBtn">💡 شرح الإجابة</button>
+      <button class="btn next" id="nextBtn" disabled>السؤال التالي ⬅</button>
+    </div>
+  </div>
+
+  <!-- شاشة النتيجة -->
+  <div class="card hidden" id="resultScreen">
+    <h1 style="text-align:center;">نتيجتك في الاختبار 🎯</h1>
+    <div class="result-score" id="scorePercent">0%</div>
+    <div class="result-sub" id="scoreText">0 من 50 إجابة صحيحة</div>
+    <div class="stat-row">
+      <div class="stat good"><b id="correctCount">0</b>إجابات صحيحة</div>
+      <div class="stat bad"><b id="wrongCount">0</b>إجابات خاطئة</div>
+      <div class="stat"><b id="skippedCount">0</b>لم يتم الإجابة</div>
+    </div>
+    <button class="big-btn" id="retryBtn">إعادة الاختبار 🔁</button>
+    <div class="secondary-row">
+      <button class="btn ghost" id="homeBtnResult">🏠 الصفحة الرئيسية</button>
+      <a class="whatsapp" href="https://wa.me/201505191893" target="_blank" rel="noopener">📱 واتساب</a>
+    </div>
+  </div>
+
+  <footer class="foot">
+    مقدم من صفحة "ببساطة" - إعداد: مستر محمد سيد<br>
+    للتواصل والاستفسار عبر واتساب: 01505191893
+  </footer>
+</div>
+
+<script>
+/* ================= بيانات الأسئلة ================= */
+/* كل سؤال: q = نص السؤال، c = الإجابة الصحيحة، d = ثلاث مشتتات */
+const RAW = [
+{q:"لاحظت أن أحد الطلاب يتهرب دائماً من المشاركة في الأنشطة الجماعية بحجة المرض المستمر. كيف تتعامل معه؟",
+ c:"التحقق من حالته الصحية بالتعاون مع طبيب المدرسة وولي الأمر، ثم تشجيعه برفق على المشاركة في أدوار خفيفة تناسب قدراته.",
+ d:["تجاهل الأمر تماماً وتركه بمفرده.","إجباره على المشاركة الكاملة دون تفهم ظروفه.","معاقبته لعدم مشاركته في الأنشطة."]},
+{q:"طالب يعتمد كلياً على زملائه في حل الواجبات المدرسية ولا يبذل أي جهد شخصي. ما التوجيه التربوي المناسب؟",
+ c:"توعيته بأهمية الاعتماد على النفس، وتكليفه بمهام فردية مبسطة تناسب مستواه لتعزيز ثقته بقدراته.",
+ d:["السماح له بالاستمرار على هذا النحو دون تدخل.","معاقبته أمام زملائه على ضعفه.","حرمانه من الدرجات نهائياً."]},
+{q:"أثناء نقاش صفي، تلفظ أحد الطلاب بكلمات غير لائقة تجاه زميله. ما هو الإجراء الفوري؟",
+ c:"التدخل السريع لإيقاف الحوار، وتوجيه تنبيه صارم بعدم استخدام هذه الألفاظ، وتطبيق لائحة الفصل مع مناقشة السلوك لاحقاً.",
+ d:["تجاهل الموقف والاستمرار في الشرح.","طرده الفوري من الفصل دون نقاش.","الصراخ فيه أمام جميع الطلاب."]},
+{q:"طالب يتأخر بانتظام عن طابور الصباح والحصة الأولى. ما هي خطوتك الأولى لمعالجة هذه المشكلة؟",
+ c:"مناقشة أسباب التأخير مع الطالب وديّاً لمعرفة إن كانت ظروفاً أسرية، ثم التواصل مع ولي الأمر لإيجاد حل جذري.",
+ d:["معاقبته فوراً دون سؤاله عن السبب.","تجاهل الأمر لأنه غير مهم.","إبلاغ الإدارة لفصله من المدرسة."]},
+{q:"كيف تقيّم مدى استيعاب الطلاب لدرس اليوم بطريقة سريعة وغير تقليدية في آخر خمس دقائق؟",
+ c:"استخدام استراتيجية «الدقيقة الواحدة» بأن يكتب كل طالب أهم معلومة تعلمها في ورقة قصيرة ويسلّمها عند الخروج.",
+ d:["عمل اختبار تحريري طويل في الدقائق الأخيرة.","تأجيل التقييم إلى الحصة القادمة دائماً.","سؤال طالب واحد فقط بشكل عشوائي."]},
+{q:"طالب يتمتع بموهبة الإلقاء الشعري لكنه يفتقر للثقة للوقوف أمام الجمهور. كيف تحفزه؟",
+ c:"البدء بإعطائه مساحة للإلقاء داخل مجموعته المصغرة داخل الفصل أولاً، ثم التدرج به للصعود على مسرح الإذاعة المدرسية.",
+ d:["إجباره على الصعود إلى المسرح مباشرة.","تجاهل موهبته لأنه خجول.","السخرية منه بلطف لدفعه للمحاولة."]},
+{q:"رفض طالب الإجابة على سؤال مباشر وجّهته إليه مُعلّماً أنه لا يحب المادة. كيف تتعامل مع الموقف؟",
+ c:"تجنّب إحراجه تماماً، واحتواء الموقف بابتسامة وهدوء، وتوجيه السؤال لزميل آخر مع بحث أسباب نفوره من المادة لاحقاً.",
+ d:["إجباره على الإجابة أمام الجميع.","معاقبته على رفضه الإجابة.","تجاهله نهائياً في باقي الحصص."]},
+{q:"طالب قام بتخريب مقعده الدراسي بالكتابة عليه. ما هو التصرف التربوي السليم؟",
+ c:"إلزامه بتنظيف المقعد وإعادة إصلاحه بنفسه، مع توجيهه لتعزيز الشعور بالمسؤولية تجاه المرافق العامة.",
+ d:["معاقبته مادياً فقط دون أي توجيه.","تجاهل الأمر تماماً.","إحالته للإدارة مباشرة دون محاولة تربوية أولاً."]},
+{q:"لاحظت تشتتاً عاماً وانخفاضاً في التركيز لدى جميع طلاب الفصل في الحصة الأخيرة. ما التصرف المناسب؟",
+ c:"أخذ استراحة قصيرة لمدة دقيقتين لتغيير نمط الجلوس أو عمل تمرين تنفس أو حركة خفيفة لتجديد نشاطهم.",
+ d:["الاستمرار في الشرح دون أي توقف.","تكليفهم بواجب إضافي كعقاب.","رفع الصوت لجذب انتباههم بالقوة."]},
+{q:"طالب متميز دراسياً لكنه مغرور ويتعامل بتعالٍ مع زملائه الأقل تحصيلاً. كيف توجهه؟",
+ c:"توجيهه لمساعدة زملائه الضعفاء وتذكيره بأن قيمة العلم في تواضعه ونفعه للآخرين، مع تكليفه بأنشطة تعاونية.",
+ d:["تجاهل سلوكه لأنه متفوق دراسياً.","معاقبته بخصم درجات من غير سبب أكاديمي.","تجاهل شكاوى زملائه منه."]},
+{q:"طالب حضر المدرسة بدون كتب أو كشكول للمرة الثالثة هذا الأسبوع. ما الإجراء التربوي؟",
+ c:"تحويله للأخصائي الاجتماعي لبحث المشكلة الأسرية أو الاقتصادية الخفية، وتقديم المساعدة الممكنة دون تعنيفه أمام الزملاء.",
+ d:["معاقبته أمام الفصل في كل مرة.","حرمانه من حضور الحصة.","تجاهل الأمر تماماً."]},
+{q:"سألك طالب سؤالاً دينياً أو فكرياً حساساً لا تملك إجابة قاطعة له حالياً. كيف تتصرف؟",
+ c:"التحلي بالأمانة العلمية، والاعتراف بعدم توفر إجابة فورية دقيقة، ووعده بالبحث وسؤال المتخصصين والإجابة لاحقاً.",
+ d:["اختلاق إجابة غير دقيقة حتى لا تظهر بمظهر من لا يعرف.","تجاهل السؤال تماماً.","توبيخه لطرحه سؤالاً محرجاً."]},
+{q:"طالب يجادل المعلم باستمرار وبشكل مستفز لإثبات خطأ المعلم أمام زملائه. ما الحل؟",
+ c:"عدم الانفعال أو الدخول معه في معركة كلامية، وتأجيل النقاش لمكتب المعلم بعد الحصة لمناقشة أسلوبه بموضوعية.",
+ d:["الدخول في مشادة كلامية معه أمام الفصل.","طرده الفوري من الحصة.","تجاهله نهائياً في الأسئلة القادمة."]},
+{q:"لاحظت أن أسئلة الاختبارات الشهرية كانت صعبة جداً ولم ينجح فيها سوى عدد قليل. ما القرار الإداري التربوي؟",
+ c:"إعادة تقييم الأسئلة، وتحليل مستويات الصعوبة، ومنح درجات إضافية تعويضية أو إعادة الاختبار بناءً على معايير الإنصاف.",
+ d:["ترك النتائج كما هي دون أي مراجعة.","معاقبة الطلاب على ضعف مستواهم.","إلغاء الاختبار دون تحليل الأسباب."]},
+{q:"طالب يعاني من خجل شديد لدرجة أنه يبكي إذا طُلب منه القراءة بصوت مرتفع. ما أسلوب التعامل؟",
+ c:"عدم إجباره نهائياً على القراءة أمام الطلاب، وطلب الإجابة كتابياً في البداية حتى تزداد ثقته تدريجياً بنفسه.",
+ d:["إجباره على القراءة أمام الجميع لتعويده.","تجاهله وعدم سؤاله مطلقاً.","السخرية منه بلطف لتشجيعه."]},
+{q:"دخلت الفصل وفوجئت بحالة من الفوضى العارمة والتشاجر بالكلمات قبل بدء الحصة. ما الخطوة الأولى؟",
+ c:"الالتزام بالهدوء التام والوقوف بثبات دون صراخ، والانتظار بصمت حتى يلفت ذلك انتباههم وينضبط الفصل.",
+ d:["الصراخ في الطلاب لإسكاتهم فوراً.","معاقبة الفصل بالكامل دون تحقيق.","الخروج من الفصل حتى يهدأوا بأنفسهم."]},
+{q:"طالب يكرر دائماً الاستئذان للخروج من الفصل أثناء الحصة بغرض الهروب أو إضاعة الوقت. كيف تعالج الأمر؟",
+ c:"وضع ضوابط واضحة ومحددة لعدد مرات الاستئذان، وعدم السماح بالخروج إلا في حالات الضرورة القصوى.",
+ d:["منعه نهائياً من الخروج مهما كان السبب.","تجاهل طلبه دون أي رد.","السماح له بالخروج في كل مرة دون قيود."]},
+{q:"طالب أظهر تفوقاً غير معتاد في مادة معينة وقدّم حلاً إبداعياً جديداً لمسألة صعبة بطريقة غير مدرجة. كيف ترد؟",
+ c:"تشجيعه بشدة والإشادة بذكائه وابتكاره أمام زملائه، واعتماد طريقته الصحيحة كطريقة بديلة وممتازة للحل.",
+ d:["تجاهل طريقته والإصرار على الطريقة التقليدية فقط.","اتهامه بالغش لأن طريقته غير معتادة.","معاقبته لخروجه عن المنهج المقرر."]},
+{q:"طالب دائم الشكوى من سوء معاملة زملائه له وتجنبهم له أثناء الفسحة المدرسية. ما خطتك؟",
+ c:"متابعة سلوك الطلاب في الفسحة خفية، وتكليف بعض الطلاب القياديين بدمجه في الألعاب الجماعية وتقريب المسافات بينهم.",
+ d:["تجاهل شكواه لأنها متكررة.","معاقبة الفصل بالكامل دون تحقيق.","نقله لفصل آخر فوراً دون بحث الأسباب."]},
+{q:"طالب أخطأ في نطق كلمة أو إجابة فتعرض لموجة سخرية قوية من زملائه. كيف تضبط الموقف؟",
+ c:"إيقاف السلوك فوراً بحزم وتوجيه تنبيه صارم، والتأكيد على أن الخطأ أساس التعلم وأن الجميع يتعلمون من أخطائهم.",
+ d:["تجاهل السخرية لأنها بسيطة وعابرة.","توبيخ الطالب المخطئ أيضاً لتفادي الحرج.","تجاهل الموقف والاستمرار في الشرح."]},
+{q:"ما هي الطريقة الأنسب لتوزيع المجموعات التعاونية داخل الفصل لضمان الفاعلية والعدالة؟",
+ c:"تنويع مستويات الطلاب (دمج المتميز مع المتوسط والضعيف) في كل مجموعة لضمان تبادل الخبرات والدعم المتبادل.",
+ d:["تجميع الطلاب المتميزين معاً فقط.","ترك الطلاب يختارون مجموعاتهم عشوائياً دون توجيه.","تقسيمهم حسب الترتيب الأبجدي فقط."]},
+{q:"طالب يرفض المشاركة في أي نشاط عملي تطبيقي داخل معمل المدرسة خشية إتلاف الأدوات. كيف تشجعه؟",
+ c:"طمأنته بأن الأخطاء جزء من التعلم، وممارسة التجربة معه يداً بيد في بدايتها حتى يكتسب الثقة والأمان.",
+ d:["إجباره على التجربة بمفرده دون أي مساعدة.","إعفاؤه نهائياً من كل الأنشطة العملية.","معاقبته إذا أتلف إحدى الأدوات."]},
+{q:"لاحظت أن أحد الطلاب يكتب رسائل سلبية أو رسومات عدوانية تظهر كراهيته للمدرسة. ما التصرف؟",
+ c:"التقرب منه بود وبناء علاقة ثقة، وتحويله للأخصائي النفسي والاجتماعي لبحث الأسباب العميقة لهذا الشعور.",
+ d:["معاقبته على الرسومات دون بحث السبب.","تجاهل الأمر تماماً.","توبيخه أمام زملائه في الفصل."]},
+{q:"طالب يصر على الإجابة أولاً دائماً ويقاطع زملاءه ولا يترك لهم فرصة للمشاركة. كيف توجهه؟",
+ c:"تطبيق قاعدة «ارفع يدك وانتظر دورك»، وتعزيز مهارة الاستماع الفعّال واحترام دور الآخرين من خلال تنظيم الأدوار.",
+ d:["منعه من الإجابة نهائياً في كل الحصص.","تجاهل مقاطعاته المتكررة.","معاقبته أمام زملائه في الفصل."]},
+{q:"طالب مستواه متذبذب جداً؛ مرة مبدع ومرة منخفض التحصيل بشدة دون سبب واضح. ما الإجراء التربوي؟",
+ c:"دراسة السجل الأكاديمي والنفسي للطالب بانتظام، ومتابعة حالته الصحية والنوم والتغذية مع أسرته عبر الأخصائي.",
+ d:["تجاهل التذبذب لأنه أمر طبيعي.","معاقبته عند التراجع فقط دون بحث السبب.","مقارنته باستمرار بزملائه المتفوقين."]},
+{q:"طلبت من الطلاب تنفيذ مشروع جماعي ولم يلتزم أي فريق بالموعد المحدد للتسليم. ما التقييم السليم؟",
+ c:"مناقشة أسباب التأخير معهم لمعرفة إن كانت المدة الزمنية غير كافية، ثم إعادة جدولة موعد مرن مع وضع معايير حاسمة.",
+ d:["خصم الدرجات من الجميع فوراً دون نقاش.","إلغاء المشروع نهائياً.","تمديد الموعد دون وضع أي معايير جديدة."]},
+{q:"طالب يُظهر علامات الملل الشديد والنعاس أثناء عرض الفيديو التعليمي في الحصة. كيف تتعامل معه؟",
+ c:"إيقاف العرض مؤقتاً وطرح سؤال تفاعلي سريع أو توجيه انتباهه لإبداء رأيه في نقطة معينة لإعادة ربطه بالدرس.",
+ d:["الاستمرار في عرض الفيديو دون أي توقف.","توبيخ الطالب النعسان أمام زملائه.","إنهاء الحصة مبكراً."]},
+{q:"كيف تتعامل تربوياً مع ولي أمر ينكر تماماً أي سلوك سيء أو خطأ يرتكبه ابنه داخل المدرسة؟",
+ c:"عرض الأدلة والمواقف بموضوعية وهدوء تام دون اتهام مباشر، والتركيز على التعاون المشترك لمصلحة الطالب.",
+ d:["الجدال معه لإثبات خطأ ابنه بالقوة.","تجاهل رد فعله ووقف التواصل معه.","تصعيد الأمر للإدارة فوراً دون أي حوار."]},
+{q:"طالب يعاني من بطء في الكتابة والنقل من السبورة، مما يجعله يتأخر عن الفصل بشكل دائم. ما الحل؟",
+ c:"تزويده بملخص مكتوب مسبقاً أو ورقة عمل جاهزة تقلل حجم النقل المطلوب، مع إعطائه وقتاً إضافياً معقولاً.",
+ d:["إجباره على مجاراة سرعة زملائه.","تجاهل مشكلته تماماً.","معاقبته على تأخره في النقل."]},
+{q:"طرحت سؤالاً صعباً ولم يجب عليه أحد تماماً في الفصل. ما هي استراتيجيتك لتجاوز الموقف؟",
+ c:"تجزئة السؤال الكبير إلى عدة أسئلة فرعية أسهل ومبسطة تدريجياً (استراتيجية السقالات التعليمية).",
+ d:["الانتقال للسؤال التالي دون معالجة الموقف.","إعطاء الإجابة مباشرة دون تفكير الطلاب.","معاقبة الفصل لعدم الإجابة."]},
+{q:"طالب يعترض على طريقة تدريسك بأسلوب نقدي جارح أمام الإدارة أو زملائه. كيف تتصرف بحكمة؟",
+ c:"الاستماع لنقده برحابة صدر وثقة، وتأجيل مناقشة الأسلوب لوقت لاحق، وتقييم الجانب الإيجابي في ملحوظته إن وجد.",
+ d:["الرد عليه بانفعال أمام الجميع.","تجاهل نقده تماماً.","معاقبته على جرأته في النقد."]},
+{q:"طالب يفتقد للدافعية تماماً ولا يهتم بالنجاح أو الرسوب ويقول «لا يفرق معي شيء». ما خطتك؟",
+ c:"البحث عن اهتماماته الشخصية خارج الدراسة وربطها بالمنهج، وإشعاره بقيمته الذاتية وبناء طموح شخصي له تدريجياً.",
+ d:["تجاهله لأنه غير مبالٍ أصلاً.","تهديده بالرسوب لتحفيزه.","مقارنته باستمرار بزملائه المتفوقين."]},
+{q:"ما هو الإجراء التربوي الأنسب عند اكتشاف ظاهرة انتشار الشائعات والأقاويل المغرضة بين طلاب الفصل؟",
+ c:"عقد اجتماع صفي عام ومصارحة الطلاب، وتوعيتهم بأخطار الشائعات وأثرها، وتفعيل قيم الصدق والأمانة.",
+ d:["تجاهل الشائعات لأنها ستزول من تلقاء نفسها.","معاقبة من نشرها فقط دون توعية عامة.","إنكار الموضوع تماماً أمام الطلاب."]},
+{q:"طالب يفضل دائماً العمل بمفرده ويرفض تماماً الانضمام لأي مجموعة عمل في الفصل. كيف تتعامل؟",
+ c:"احترام رغبته مؤقتاً، ثم إدخاله تدريجياً في أعمال ثنائية مع طالب متفاهم وودود حتى يكسر حاجز الخوف الاجتماعي لديه.",
+ d:["إجباره على الانضمام لمجموعة كبيرة فوراً.","تجاهل رغبته وتركه دائماً بمفرده.","معاقبته لرفضه العمل الجماعي."]},
+{q:"طالب ظهرت عليه فجأة علامات الإرهاق الشديد والشحوب وسقط مغشياً عليه داخل الفصل. ما الإجراء الفوري؟",
+ c:"استدعاء الإسعاف المدرسي أو الطبيب فوراً، وإبعاد الطلاب عن محيطه لتوفير الهواء، وتقديم الإسعافات الأولية السليمة.",
+ d:["الانتظار حتى نهاية الحصة لإبلاغ الإدارة.","تجاهل الأمر لأنه سيفيق تلقائياً.","نقله بمفرده للمنزل دون إشراف طبي."]},
+{q:"طالب يحضر المدرسة دائماً بملابس غير مرتبة أو غير نظيفة مما يعرّضه لتعليقات زملائه. كيف تتصرف؟",
+ c:"التحدث معه بانفراد وبأسلوب إنساني راقٍ يحفظ كرامته، والتنسيق بلطف مع الأخصائي الاجتماعي لدعمه دون إحراج.",
+ d:["توبيخه أمام الفصل على مظهره.","تجاهل الأمر تماماً.","السماح لزملائه بالتعليق دون أي تدخل."]},
+{q:"طالب يرفض أداء الواجبات المنزلية تماماً بحجة كثرة الأعباء الدراسية والمواد الأخرى. ما الحل؟",
+ c:"التنسيق مع باقي المعلمين لتقليل حجم الواجبات، ومناقشة الطالب في كيفية تنظيم وقته بطريقة مريحة وفعالة.",
+ d:["معاقبته على عدم أداء الواجب دون نقاش.","تجاهل شكواه تماماً.","زيادة حجم الواجبات كعقاب له."]},
+{q:"طالب يعاني من إعاقة بصرية خفيفة ويجلس في آخر الصف ويجد صعوبة بالغة في رؤية السبورة. ما خطوتك؟",
+ c:"نقله فوراً وبدون تردد إلى الصفوف الأمامية في منتصف الفصل لضمان رؤيته الواضحة والمباشرة للسبورة.",
+ d:["تجاهل الأمر لأنه بسيط.","إبقاؤه في مكانه وتكبير خط الكتابة فقط.","إحالته لطبيب دون اتخاذ أي إجراء فوري داخل الفصل."]},
+{q:"طالب يصر على التحدث بصوت عالٍ داخل الفصل أثناء شرح المعلم رغم التنبيهات المتكررة. ما الإجراء؟",
+ c:"تطبيق تدريجي للعقوبات اللائحية الهادئة، مثل سحب امتياز معين أو حرمانه المؤقت من نشاط محبب حتى يلتزم بالقواعد.",
+ d:["الصراخ فيه أمام الفصل.","طرده الفوري من الحصة.","تجاهل سلوكه المتكرر تماماً."]},
+{q:"طالب متفوق ولكنه يعاني من توقعات عالية جداً ومفرطة من أسرته تسبب له ضغطاً نفسياً رهيباً. كيف تدعمه؟",
+ c:"التحدث مع أسرته لتخفيف الضغط عنه، وتوجيه الطالب لتقبل قدراته وإخباره بأن النجاح ليس مرتبطاً بالكمال المطلق.",
+ d:["تجاهل الأمر لأنه شأن أسري خاص.","الضغط عليه أكثر ليواكب توقعات أسرته.","مطالبته بالتفوق الدائم دون دعم نفسي."]},
+{q:"طالب يسرق أدوات زملائه الصغار بانتظام داخل الفصل. ما هي الخطوة التربوية والعلاجية اللازمة؟",
+ c:"معالجة الموقف بهدوء دون فضحه أمام الفصل لمنع تعقيد المشكلة، وتحويله للأخصائي النفسي لمعرفة الأسباب العميقة وراء السلوك.",
+ d:["فضحه أمام زملائه ليرتدع.","معاقبته بشدة دون بحث الأسباب.","تجاهل الأمر لأنه بسيط."]},
+{q:"طالب يرفض المشاركة في الأنشطة الرياضية أو البدنية بحجة الضعف الجسدي. كيف تشجعه؟",
+ c:"إشراكه في أدوار رياضية تناسب طاقته مثل التحكيم أو التنظيم أو الألعاب الهادئة لدمجه وإشعاره بأهمية دوره الفعّال.",
+ d:["إجباره على المشاركة الكاملة رغم ضعفه.","إعفاؤه نهائياً من كل الأنشطة الرياضية.","تجاهل رغبته وتركه بمفرده."]},
+{q:"طالب يسأل أسئلة كثيرة جداً ومقاطعة متكررة للشرح لدرجة تعطل سير الدرس تماماً. كيف تتصرف؟",
+ c:"تخصيص دفتر جانبي يدوّن فيه أسئلته طوال الشرح، وتحديد وقت في نهاية الحصة للإجابة على جميع تساؤلاته المدوّنة.",
+ d:["منعه من طرح أي سؤال أثناء الحصة.","تجاهل أسئلته تماماً.","توبيخه لكثرة أسئلته أمام زملائه."]},
+{q:"طالب يغيب عن المدرسة أيام الامتحانات فقط هرباً من ضغط الخوف والتوتر. ما هو الحل التربوي؟",
+ c:"احتواء الطالب نفسياً وبناء علاقة طمأنينة معه، والتنسيق مع الإدارة لتوفير بيئة اختبار آمنة ومريحة تخفف من قلقه.",
+ d:["معاقبته على الغياب دون بحث السبب.","تجاهل الأمر واعتباره تهرباً فقط.","إبلاغ ولي الأمر للعقاب فقط دون دعم نفسي."]},
+{q:"طالب يرفض الاعتذار لزميله بعد الإساءة إليه صراحة أمام الفصل. كيف تتصرف؟",
+ c:"عدم إجباره بالقوة أمام الجميع، بل توضيح قيمة الاعتذار وأثره الأخلاقي على انفراد حتى يقتنع وينهي الخطأ.",
+ d:["إجباره على الاعتذار العلني فوراً.","معاقبته لرفضه الاعتذار.","تجاهل الموقف تماماً."]},
+{q:"طالب يشارك بفعالية فائقة شفوياً ولكنه يرفض تماماً تدوين الملاحظات أو الكتابة بالدفتر. ما الحل؟",
+ c:"مساعدته في تلخيص الأفكار الرئيسية في نقاط قصيرة ومبسطة، وتدريجه على الكتابة يداً بيد حتى يكتسب العادة.",
+ d:["إجباره على الكتابة الكاملة فوراً.","تجاهل عدم كتابته تماماً.","معاقبته على عدم تدوين الملاحظات."]},
+{q:"طالب أبدى رغبة ملحّة في الانسحاب من نشاط مدرسي هام قبل العرض مباشرة بسبب الخوف. كيف تدعمه؟",
+ c:"البقاء معه ومساندته معنوياً، وتقسيم الخطوة الأولى من العرض عليه لكي يطمئن ويسترد ثقته بنفسه دون ضغط.",
+ d:["إجباره على الاستمرار دون أي دعم.","السماح له بالانسحاب دون محاولة تشجيعه.","استبداله فوراً دون نقاش معه."]},
+{q:"طالب يثرثر باستمرار مع زميله المجاور رغم جلوسه في الصف الأول. ما هو التعديل المكاني أو السلوكي المناسب؟",
+ c:"فصل الطالبين عن بعضهما بنقلهما إلى مكانين مختلفين في الفصل بحزم وبدون تعنيف مبالغ فيه.",
+ d:["تجاهل الحديث المستمر بينهما.","معاقبتهما بشدة أمام الفصل.","إخراجهما من الحصة نهائياً."]},
+{q:"طالب مستواه التحصيلي ممتاز ولكنه يفتقد للمهارات الاجتماعية تماماً ولا علاقة له بأحد. كيف توجهه؟",
+ c:"إشراكه في أنشطة جماعية ومشروعات تعاونية تتطلب التواصل الفعّال والعمل الجماعي لبناء شخصيته الاجتماعية المتوازنة.",
+ d:["تجاهل الجانب الاجتماعي لأن تحصيله جيد.","إجباره على الاختلاط دفعة واحدة.","مقارنته باستمرار بزملائه الأكثر اجتماعية."]},
+{q:"طالب وجّه إهانة غير مباشرة أو سخرية مبطنة لمعلم المادة عبر رسالة على طاولة الفصل. ما التصرف الأمثل؟",
+ c:"التعامل بحكمة والترفع عن الصغائر، واستدعاء الطالب على انفراد لمصارحته بأثر هذا السلوك على الاحترام المتبادل.",
+ d:["معاقبته فوراً وبشدة أمام الفصل.","تجاهل الأمر تماماً دون أي رد فعل.","اتهامه أمام الإدارة دون حوار معه أولاً."]},
+];
+
+/* بناء بيانات الأسئلة النهائية مع تدوير موضع الإجابة الصحيحة a/b/c/d */
+const LETTERS = ["أ","ب","ج","د"];
+const QUESTIONS = RAW.map((item, idx) => {
+  const pos = idx % 4; // موضع الإجابة الصحيحة يتغير في كل سؤال
+  const options = [...item.d];
+  options.splice(pos, 0, item.c);
+  return {
+    q: item.q,
+    options,
+    correct: pos,
+    explain: "الإجابة الصحيحة هي: «" + item.c + "» — لأن التصرف التربوي السليم يركّز دائماً على احتواء الطالب، فهم دوافعه، ومعالجة السلوك بأسلوب إنساني هادئ يحقق المصلحة التعليمية والنفسية للطالب دون إحراج أو عقاب متسرع."
+  };
+});
+
+/* ================= منطق التطبيق ================= */
+const TIME_PER_Q = 30;
+let current = 0, score = 0, wrongCount = 0, answered = false, timer = null, timeLeft = TIME_PER_Q;
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+
+const el = id => document.getElementById(id);
+const startScreen = el('startScreen'), quizScreen = el('quizScreen'), resultScreen = el('resultScreen');
+
+/* الوضع الليلي */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  el('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+}
+let theme = 'light';
+el('themeBtn').addEventListener('click', () => {
+  theme = theme === 'light' ? 'dark' : 'light';
+  applyTheme(theme);
+});
+
+function showScreen(s){
+  [startScreen, quizScreen, resultScreen].forEach(x => x.classList.add('hidden'));
+  s.classList.remove('hidden');
+}
+
+el('startBtn').addEventListener('click', () => {
+  current = 0; score = 0; wrongCount = 0;
+  userAnswers = new Array(QUESTIONS.length).fill(null);
+  showScreen(quizScreen);
+  renderQuestion();
+});
+
+el('homeBtnResult').addEventListener('click', () => {
+  clearInterval(timer);
+  showScreen(startScreen);
+});
+
+el('retryBtn').addEventListener('click', () => {
+  current = 0; score = 0; wrongCount = 0;
+  userAnswers = new Array(QUESTIONS.length).fill(null);
+  showScreen(quizScreen);
+  renderQuestion();
+});
+
+function renderQuestion(){
+  answered = false;
+  timeLeft = TIME_PER_Q;
+  const item = QUESTIONS[current];
+
+  el('qCounter').textContent = `السؤال ${current + 1} من ${QUESTIONS.length}`;
+  el('progressFill').style.width = ((current) / QUESTIONS.length * 100) + '%';
+  el('qText').textContent = item.q;
+  el('feedbackBox').className = 'feedback';
+  el('feedbackBox').textContent = '';
+  el('explainBox').className = 'explain-box';
+  el('explainBox').textContent = '';
+  el('nextBtn').disabled = true;
+  el('nextBtn').textContent = current === QUESTIONS.length - 1 ? 'عرض النتيجة 🏁' : 'السؤال التالي ⬅';
+
+  const box = el('optionsBox');
+  box.innerHTML = '';
+  item.options.forEach((opt, i) => {
+    const d = document.createElement('div');
+    d.className = 'opt';
+    d.innerHTML = `<span class="letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    d.addEventListener('click', () => selectOption(i));
+    box.appendChild(d);
+  });
+
+  updateTimerDisplay();
+  clearInterval(timer);
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0){
+      clearInterval(timer);
+      if (!answered) selectOption(null); // انتهى الوقت دون إجابة
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  el('timerVal').textContent = timeLeft;
+  el('timerBox').classList.toggle('warn', timeLeft <= 10);
+}
+
+function selectOption(i){
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+  userAnswers[current] = i;
+
+  const item = QUESTIONS[current];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach((o, idx) => {
+    o.classList.add('disabled');
+    if (idx === item.correct) o.classList.add('correct');
+    else if (idx === i) o.classList.add('wrong');
+  });
+
+  const fb = el('feedbackBox');
+  fb.classList.add('show');
+  if (i === item.correct){
+    score++;
+    fb.className = 'feedback show ok';
+    fb.textContent = '✅ إجابة صحيحة! أحسنت.';
+  } else if (i === null){
+    wrongCount++;
+    fb.className = 'feedback show bad';
+    fb.textContent = `⏱ انتهى الوقت! الإجابة الصحيحة هي (${LETTERS[item.correct]}).`;
+  } else {
+    wrongCount++;
+    fb.className = 'feedback show bad';
+    fb.textContent = `❌ إجابة خاطئة. الإجابة الصحيحة هي (${LETTERS[item.correct]}).`;
+  }
+  el('nextBtn').disabled = false;
+}
+
+el('explainBtn').addEventListener('click', () => {
+  const box = el('explainBox');
+  const item = QUESTIONS[current];
+  if (!box.classList.contains('show')){
+    box.textContent = '💡 ' + item.explain;
+    box.classList.add('show');
+  } else {
+    box.classList.remove('show');
+  }
+});
+
+el('nextBtn').addEventListener('click', () => {
+  if (current < QUESTIONS.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+function finishQuiz(){
+  clearInterval(timer);
+  const skipped = userAnswers.filter(a => a === null).length - 0;
+  const total = QUESTIONS.length;
+  const percent = Math.round((score / total) * 100);
+  el('scorePercent').textContent = percent + '%';
+  el('scoreText').textContent = `${score} من ${total} إجابة صحيحة`;
+  el('correctCount').textContent = score;
+  el('wrongCount').textContent = total - score;
+  el('skippedCount').textContent = userAnswers.filter(a => a === null).length;
+  showScreen(resultScreen);
+}
+
+applyTheme(theme);
+</script>
+</body>
+</html>
